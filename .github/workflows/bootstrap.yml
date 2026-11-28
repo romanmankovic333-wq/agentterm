@@ -1,0 +1,39 @@
+name: Build bootstrap
+on:
+  workflow_dispatch:
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v6
+      - name: Clone termux-packages at pinned commit
+        run: |
+          git clone https://github.com/termux/termux-packages.git /tmp/tp
+          cd /tmp/tp && git checkout b86aa10b215a5dc64ccbe869704d9c371d756958
+      - name: Configure package name
+        run: |
+          cd /tmp/tp
+          sed -i 's/^TERMUX_APP__PACKAGE_NAME=.*/TERMUX_APP__PACKAGE_NAME="io.github.romanmankovic333wq.agentterm"/' scripts/properties.sh
+          sed -i 's/^TERMUX_APP__NAMESPACE=.*/TERMUX_APP__NAMESPACE="com.termux"/' scripts/properties.sh
+          grep -n 'TERMUX_APP__PACKAGE_NAME\|TERMUX_APP__NAMESPACE' scripts/properties.sh
+      - name: Build aarch64 bootstrap
+        run: |
+          cd /tmp/tp
+          ./scripts/run-docker.sh ./scripts/build-bootstraps.sh \
+            --architectures aarch64 \
+            --add nodejs,git,openssh,curl,ripgrep,jq
+      - name: Verify and package
+        run: |
+          cd /tmp/tp
+          ls -lh bootstrap-aarch64.zip
+          sha256sum bootstrap-aarch64.zip > bootstrap-aarch64.zip.sha256
+          chmod +x "$GITHUB_WORKSPACE/scripts/verify-bootstrap.sh"
+          "$GITHUB_WORKSPACE/scripts/verify-bootstrap.sh" bootstrap-aarch64.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bootstrap-aarch64
+          path: |
+            /tmp/tp/bootstrap-aarch64.zip
+            /tmp/tp/bootstrap-aarch64.zip.sha256
+          if-no-files-found: error
