@@ -20,6 +20,12 @@ jobs:
           sed -i 's/^TERMUX_REPO_APP__PACKAGE_NAME=.*/TERMUX_REPO_APP__PACKAGE_NAME="io.github.romanmankovic333wq.agentterm"/' scripts/properties.sh
           grep -n 'TERMUX_APP__PACKAGE_NAME\|TERMUX_APP__NAMESPACE\|TERMUX_REPO_APP__PACKAGE_NAME' scripts/properties.sh
           grep -n 'libbz2' scripts/build-bootstraps.sh
+      - name: Check container write access
+        run: |
+          chmod -R a+rwX /tmp/tp
+          cd /tmp/tp
+          ./scripts/run-docker.sh bash -c 'touch /home/builder/termux-packages/.write-test && rm /home/builder/termux-packages/.write-test'
+          echo "container can write to mounted repo"
       - name: Build aarch64 bootstrap
         run: |
           cd /tmp/tp
@@ -29,7 +35,10 @@ jobs:
       - name: Verify and package
         run: |
           cd /tmp/tp
-          ls -lh bootstrap-aarch64.zip
+          ZIP="$(find /tmp/tp -maxdepth 2 -name bootstrap-aarch64.zip | head -1)"
+          [ -n "$ZIP" ] || { echo "bootstrap-aarch64.zip not found"; exit 1; }
+          ls -lh "$ZIP"
+          cp "$ZIP" /tmp/tp/bootstrap-aarch64.zip
           sha256sum bootstrap-aarch64.zip > bootstrap-aarch64.zip.sha256
           chmod +x "$GITHUB_WORKSPACE/scripts/verify-bootstrap.sh"
           "$GITHUB_WORKSPACE/scripts/verify-bootstrap.sh" bootstrap-aarch64.zip
