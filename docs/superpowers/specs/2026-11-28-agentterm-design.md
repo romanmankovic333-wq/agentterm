@@ -154,7 +154,7 @@
 ### 5.2 Рантайм
 
 - Собственный bootstrap собирается из `termux-packages` в GitHub Actions под
-  наш package name: базовый набор + `nodejs`, `git`, `openssh`, `curl`,
+  наш package name: базовый набор + `nodejs`, `git`, `openssh`, `libcurl`,
   `ripgrep`, `jq`. Пакеты `termux-api` и `termux-tools` **не включаем**: они
   жёстко завязаны на `com.termux.api` и на наш переименованный app не работают.
 - Бинарь OpenCode кладём в APK как asset (full flavor) **или** скачиваем на

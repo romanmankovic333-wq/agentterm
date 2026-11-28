@@ -16,13 +16,16 @@ jobs:
           cd /tmp/tp
           sed -i 's/^TERMUX_APP__PACKAGE_NAME=.*/TERMUX_APP__PACKAGE_NAME="io.github.romanmankovic333wq.agentterm"/' scripts/properties.sh
           sed -i 's/^TERMUX_APP__NAMESPACE=.*/TERMUX_APP__NAMESPACE="com.termux"/' scripts/properties.sh
-          grep -n 'TERMUX_APP__PACKAGE_NAME\|TERMUX_APP__NAMESPACE' scripts/properties.sh
+          sed -i 's/PACKAGES+=("bzip2")/PACKAGES+=("libbz2")/' scripts/build-bootstraps.sh
+          sed -i 's/^TERMUX_REPO_APP__PACKAGE_NAME=.*/TERMUX_REPO_APP__PACKAGE_NAME="io.github.romanmankovic333wq.agentterm"/' scripts/properties.sh
+          grep -n 'TERMUX_APP__PACKAGE_NAME\|TERMUX_APP__NAMESPACE\|TERMUX_REPO_APP__PACKAGE_NAME' scripts/properties.sh
+          grep -n 'libbz2' scripts/build-bootstraps.sh
       - name: Build aarch64 bootstrap
         run: |
           cd /tmp/tp
           ./scripts/run-docker.sh ./scripts/build-bootstraps.sh \
             --architectures aarch64 \
-            --add nodejs,git,openssh,curl,ripgrep,jq
+            --add nodejs,git,openssh,libcurl,ripgrep,jq
       - name: Verify and package
         run: |
           cd /tmp/tp
