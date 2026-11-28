@@ -17,15 +17,17 @@ jobs:
           sed -i 's/^TERMUX_APP__PACKAGE_NAME=.*/TERMUX_APP__PACKAGE_NAME="io.github.romanmankovic333wq.agentterm"/' scripts/properties.sh
           sed -i 's/^TERMUX_APP__NAMESPACE=.*/TERMUX_APP__NAMESPACE="com.termux"/' scripts/properties.sh
           sed -i 's/PACKAGES+=("bzip2")/PACKAGES+=("libbz2")/' scripts/build-bootstraps.sh
+          sed -i 's#"$TERMUX_PACKAGES_DIRECTORY/"#"$TERMUX_PACKAGES_DIRECTORY/output/"#' scripts/build-bootstraps.sh
           sed -i 's/^TERMUX_REPO_APP__PACKAGE_NAME=.*/TERMUX_REPO_APP__PACKAGE_NAME="io.github.romanmankovic333wq.agentterm"/' scripts/properties.sh
           grep -n 'TERMUX_APP__PACKAGE_NAME\|TERMUX_APP__NAMESPACE\|TERMUX_REPO_APP__PACKAGE_NAME' scripts/properties.sh
           grep -n 'libbz2' scripts/build-bootstraps.sh
+          grep -n 'TERMUX_PACKAGES_DIRECTORY/output/' scripts/build-bootstraps.sh
       - name: Check container write access
         run: |
           chmod -R a+rwX /tmp/tp
           cd /tmp/tp
-          ./scripts/run-docker.sh bash -c 'touch /home/builder/termux-packages/.write-test && rm /home/builder/termux-packages/.write-test'
-          echo "container can write to mounted repo"
+          ./scripts/run-docker.sh bash -c 'mkdir -p /home/builder/termux-packages/output && touch /home/builder/termux-packages/output/.write-test && rm /home/builder/termux-packages/output/.write-test'
+          echo "container can write to output dir"
       - name: Build aarch64 bootstrap
         run: |
           cd /tmp/tp
