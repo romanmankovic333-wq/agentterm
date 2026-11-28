@@ -1,0 +1,4 @@
+AgentTerm is a fork of Termux (https://github.com/termux/termux-app),
+Copyright (c) Termux contributors, licensed under GPL-3.0.
+AgentTerm bundles OpenCode (https://github.com/sst/opencode),
+licensed under MIT.
