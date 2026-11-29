@@ -14,21 +14,20 @@ public class ServiceConfigTest {
 
     @Test
     public void parsesStatusUrlAndPassword() {
-        String json = "{\"url\":\"http://127.0.0.1:49374\",\"password\":\"abc\"}";
-        ServiceConfig cfg = ServiceConfig.Companion.parse(json);
-        assertEquals(Integer.valueOf(49374), cfg != null ? Integer.valueOf(cfg.getPort()) : null);
-        assertEquals("abc", cfg != null ? cfg.getPassword() : null);
+        ServiceConfig cfg = ServiceConfig.parse("{\"url\":\"http://127.0.0.1:49374\",\"password\":\"abc\"}");
+        assertEquals(49374, cfg.getPort());
+        assertEquals("abc", cfg.getPassword());
     }
 
     @Test
     public void buildsBasicAuthHeader() {
-        ServiceConfig cfg = ServiceConfig.Companion.parse("{\"url\":\"http://127.0.0.1:1\",\"password\":\"abc\"}");
-        assertEquals("Basic b3BlbmNvZGU6YWJj", cfg != null ? cfg.authHeader() : null);
+        ServiceConfig cfg = ServiceConfig.parse("{\"url\":\"http://127.0.0.1:1\",\"password\":\"abc\"}");
+        assertEquals("Basic b3BlbmNvZGU6YWJj", cfg.authHeader());
     }
 
     @Test
     public void returnsNullOnGarbage() {
-        assertNull(ServiceConfig.Companion.parse("not json"));
-        assertNull(ServiceConfig.Companion.parse("{\"password\":\"abc\"}"));
+        assertNull(ServiceConfig.parse("not json"));
+        assertNull(ServiceConfig.parse("{\"password\":\"abc\"}"));
     }
 }
