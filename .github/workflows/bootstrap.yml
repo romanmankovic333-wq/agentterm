@@ -49,7 +49,7 @@ jobs:
           cd /tmp/tp
           ./scripts/run-docker.sh ./scripts/build-bootstraps.sh \
             --architectures aarch64 \
-            --add nodejs,git,openssh,libcurl,ripgrep,jq
+            --add nodejs,npm,git,openssh,libcurl,ripgrep,jq
       - name: Verify and package
         run: |
           cd /tmp/tp
@@ -60,6 +60,9 @@ jobs:
           sha256sum bootstrap-aarch64.zip > bootstrap-aarch64.zip.sha256
           chmod +x "$GITHUB_WORKSPACE/scripts/verify-bootstrap.sh"
           "$GITHUB_WORKSPACE/scripts/verify-bootstrap.sh" bootstrap-aarch64.zip
+          unzip -q bootstrap-aarch64.zip -d /tmp/bsc
+          test -f /tmp/bsc/bin/npm || { echo "FAIL: npm missing"; exit 1; }
+          echo "PASS: npm present"
       - uses: actions/upload-artifact@v6
         with:
           name: bootstrap-aarch64
