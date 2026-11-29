@@ -8,7 +8,7 @@
 
 ## Что уже работает
 
-- APK со своим package `io.github.romanmankovic333wq.agentterm` (ставится рядом
+- APK со своим package `io.github.r.agentterm` (ставится рядом
   с обычным Termux).
 - Своё окружение Termux под наш префикс: bash, node, git, curl, openssh,
   ripgrep, jq.

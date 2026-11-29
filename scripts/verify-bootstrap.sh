@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ZIP="${1:?usage: verify-bootstrap.sh <bootstrap.zip>}"
-PREFIX="/data/data/io.github.romanmankovic333wq.agentterm/files/usr"
+PREFIX="/data/data/io.github.r.agentterm/files/usr"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 unzip -q "$ZIP" -d "$TMP"

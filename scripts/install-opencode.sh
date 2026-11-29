@@ -7,7 +7,7 @@ VERSION="2.0.31"
 BASE="https://github.com/romanmankovic333-wq/agentterm/releases/download/v0.0.1-m0"
 SHA256=""
 
-PREFIX="${PREFIX:-/data/data/io.github.romanmankovic333wq.agentterm/files/usr}"
+PREFIX="${PREFIX:-/data/data/io.github.r.agentterm/files/usr}"
 TARGET="$PREFIX/bin/opencode"
 LIBDIR="$PREFIX/lib/opencode"
 

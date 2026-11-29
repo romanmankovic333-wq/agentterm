@@ -92,7 +92,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│ APK AgentTerm (форк termux-app, package io.github.romanmankovic333wq.agentterm)
+│ APK AgentTerm (форк termux-app, package io.github.r.agentterm)
 │                                                         │
 │  Нативный слой (Kotlin)                                 │
 │   • Setup wizard (первый запуск)                        │
@@ -126,7 +126,7 @@
 ### 5.1 Android-слой
 
 - Форк `termux-app` v0.118 (GPL-3.0) с переименованием:
-  - `applicationId` / namespace → `io.github.romanmankovic333wq.agentterm`;
+  - `applicationId` / namespace → `io.github.r.agentterm`;
   - `TermuxConstants.TERMUX_PACKAGE_NAME` и `manifestPlaceholders`;
   - строки, shortcuts, preferences, пути (`/data/data/<pkg>/files/...`);
   - имя приложения — AgentTerm.
@@ -278,7 +278,7 @@ GitHub Actions:
   `@opencode/cli` закреплённой версии при первом запуске с проверкой sha256).
   По умолчанию — full.
 - **UI**: свой мобильный веб-UI (SolidJS + Vite), не форк UI OpenCode.
-- **Имя**: AgentTerm. Package: `io.github.romanmankovic333wq.agentterm`
+- **Имя**: AgentTerm. Package: `io.github.r.agentterm`
   (GitHub CLI авторизован как romanmankovic333-wq; дефис в package недопустим).
 - **Подпись**: отдельный keystore; сертификат в репозитории, ключ — в GitHub
   Secrets. Debug-подпись только для тестовых сборок.

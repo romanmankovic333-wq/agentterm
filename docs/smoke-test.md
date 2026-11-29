@@ -12,13 +12,13 @@ APK: `agentterm-debug.apk` (sha256 проверен). Установка: сис
 
 - Установка APK рядом с обычным Termux (обе программы установлены).
 - Первый запуск: bootstrap распаковывается, открывается терминал с префиксом
-  `/data/data/io.github.romanmankovic333wq.agentterm/files/usr`.
+  `/data/data/io.github.r.agentterm/files/usr`.
 - `targetSdk 28` не мешает исполнять бинарники из приватной папки на Android 17.
 
 ## Вывод инструментов
 
 ```
-PREFIX=/data/data/io.github.romanmankovic333wq.agentterm/files/usr
+PREFIX=/data/data/io.github.r.agentterm/files/usr
 uname -m -> aarch64
 node -v  -> v26.13.1
 git --version -> git version 2.56.1

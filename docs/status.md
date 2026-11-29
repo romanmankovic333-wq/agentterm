@@ -35,3 +35,15 @@
 3. Проверить чат на устройстве (Task 7 плана M1), обновить `docs/smoke-test.md`.
 
 План: `docs/superpowers/plans/2026-11-29-m1-ui.md`.
+
+## Причина найдена: длина пути (108 байт)
+
+Android/Unix ограничивает путь unix-сокета 108 байтами. У Termux сокет
+`/data/data/com.termux/files/apps/com.termux/termux-am/am.sock` (~60 байт) влезает,
+а наш package name был слишком длинным: путь доходил до ~106+ и TermuxAm падал
+(`LocalSocket Error: ... is greater than 108 bytes`).
+
+Решение: package name укорочен с `io.github.romanmankovic333wq.agentterm` до
+**`io.github.r.agentterm`** (21 символ) → путь сокета ~83 байта. Это требует
+пересборки bootstrap и APK под новое имя; старая установка не обновится —
+её надо удалить и поставить заново.

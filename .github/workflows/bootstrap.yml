@@ -14,13 +14,13 @@ jobs:
       - name: Configure package name
         run: |
           cd /tmp/tp
-          sed -i 's/^TERMUX_APP__PACKAGE_NAME=.*/TERMUX_APP__PACKAGE_NAME="io.github.romanmankovic333wq.agentterm"/' scripts/properties.sh
+          sed -i 's/^TERMUX_APP__PACKAGE_NAME=.*/TERMUX_APP__PACKAGE_NAME="io.github.r.agentterm"/' scripts/properties.sh
           sed -i 's/^TERMUX_APP__NAMESPACE=.*/TERMUX_APP__NAMESPACE="com.termux"/' scripts/properties.sh
           sed -i 's/PACKAGES+=("bzip2")/PACKAGES+=("libbz2")/' scripts/build-bootstraps.sh
           sed -i 's#"$TERMUX_PACKAGES_DIRECTORY/"#"$TERMUX_PACKAGES_DIRECTORY/output/"#' scripts/build-bootstraps.sh
           sed -i 's#^TERMUX_PKG_SRCURL=.*#TERMUX_PKG_SRCURL="https://github.com/romanmankovic333-wq/agentterm/releases/download/v0.0.1-m0/dialog-1.3-20260721.tgz"#' packages/dialog/build.sh
           grep -n 'TERMUX_PKG_SRCURL' packages/dialog/build.sh
-          sed -i 's/^TERMUX_REPO_APP__PACKAGE_NAME=.*/TERMUX_REPO_APP__PACKAGE_NAME="io.github.romanmankovic333wq.agentterm"/' scripts/properties.sh
+          sed -i 's/^TERMUX_REPO_APP__PACKAGE_NAME=.*/TERMUX_REPO_APP__PACKAGE_NAME="io.github.r.agentterm"/' scripts/properties.sh
           grep -n 'TERMUX_APP__PACKAGE_NAME\|TERMUX_APP__NAMESPACE\|TERMUX_REPO_APP__PACKAGE_NAME' scripts/properties.sh
           grep -n 'libbz2' scripts/build-bootstraps.sh
           grep -n 'TERMUX_PACKAGES_DIRECTORY/output/' scripts/build-bootstraps.sh
