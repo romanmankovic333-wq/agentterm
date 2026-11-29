@@ -3,6 +3,7 @@ package com.termux.agent;
 import android.util.Log;
 
 import fi.iki.elonen.NanoHTTPD;
+import fi.iki.elonen.NanoHTTPD.ResponseException;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -137,7 +138,7 @@ public class UiServer extends NanoHTTPD {
         }
     }
 
-    private static byte[] readRequestBody(IHTTPSession session) throws IOException {
+    private static byte[] readRequestBody(IHTTPSession session) throws IOException, ResponseException {
         Map<String, String> files = new HashMap<>();
         session.parseBody(files);
         String postData = files.get("postData");
