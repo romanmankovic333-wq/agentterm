@@ -63,7 +63,8 @@ jobs:
           chmod +x "$GITHUB_WORKSPACE/scripts/verify-bootstrap.sh"
           "$GITHUB_WORKSPACE/scripts/verify-bootstrap.sh" bootstrap-aarch64.zip
           unzip -q bootstrap-aarch64.zip -d /tmp/bsc
-          test -f /tmp/bsc/bin/npm || { echo "FAIL: npm missing"; exit 1; }
+          { test -f /tmp/bsc/lib/node_modules/npm/package.json || grep -q 'bin/npm' /tmp/bsc/SYMLINKS.txt; } \
+            || { echo "FAIL: npm missing"; exit 1; }
           echo "PASS: npm present"
       - uses: actions/upload-artifact@v6
         with:
