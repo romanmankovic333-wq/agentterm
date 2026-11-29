@@ -1,4 +1,4 @@
-package com.termux.agent
+package com.termux.agent;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
