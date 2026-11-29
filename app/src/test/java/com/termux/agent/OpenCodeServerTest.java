@@ -10,8 +10,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class OpenCodeServerTest {
+
+    private static final Supplier<String> PASSWORD = () -> "{\"password\":\"p\"}";
 
     private static class QueueRunner implements CommandRunner {
         final Deque<String> outputs;
@@ -29,17 +32,18 @@ public class OpenCodeServerTest {
     }
 
     @Test
-    public void reusesRunningServer() {
-        QueueRunner runner = new QueueRunner("{\"url\":\"http://127.0.0.1:49374\",\"password\":\"p\"}");
-        ServiceConfig cfg = new OpenCodeServer(runner).start();
+    public void reusesRunningServerUsingPasswordFromConfig() {
+        QueueRunner runner = new QueueRunner("http://127.0.0.1:49374");
+        ServiceConfig cfg = new OpenCodeServer(runner, PASSWORD).start();
         assertEquals(49374, cfg.getPort());
+        assertEquals("p", cfg.getPassword());
         assertEquals(Arrays.asList("opencode service status"), runner.calls);
     }
 
     @Test
     public void startsServerWhenNotRunning() {
-        QueueRunner runner = new QueueRunner("", "{\"url\":\"http://127.0.0.1:49374\",\"password\":\"p\"}");
-        ServiceConfig cfg = new OpenCodeServer(runner).start();
+        QueueRunner runner = new QueueRunner("", "http://127.0.0.1:49374");
+        ServiceConfig cfg = new OpenCodeServer(runner, PASSWORD).start();
         assertEquals(49374, cfg.getPort());
         assertEquals(Arrays.asList(
             "opencode service status",
@@ -48,8 +52,8 @@ public class OpenCodeServerTest {
     }
 
     @Test
-    public void returnsNullWhenServerNeverComesUp() {
-        QueueRunner runner = new QueueRunner("", "", "");
-        assertNull(new OpenCodeServer(runner).start(2));
+    public void returnsNullWithoutPassword() {
+        QueueRunner runner = new QueueRunner("http://127.0.0.1:49374");
+        assertNull(new OpenCodeServer(runner, () -> "").start(1));
     }
 }
