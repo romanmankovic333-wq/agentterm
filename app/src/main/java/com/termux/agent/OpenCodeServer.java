@@ -1,0 +1,89 @@
+package com.termux.agent;
+
+import android.util.Log;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Starts the local OpenCode server or reuses the one already running.
+ */
+public class OpenCodeServer {
+
+    private static final String LOG_TAG = "AgentTerm/OpenCode";
+    private static final int DEFAULT_ATTEMPTS = 10;
+    private static final long RETRY_DELAY_MS = 500L;
+
+    private final CommandRunner runner;
+
+    public OpenCodeServer(CommandRunner runner) {
+        this.runner = runner;
+    }
+
+    public ServiceConfig start() {
+        return start(DEFAULT_ATTEMPTS);
+    }
+
+    /**
+     * Returns the running server config, starting the server when needed.
+     * Returns null when the server did not come up within the given attempts.
+     */
+    public ServiceConfig start(int attempts) {
+        ServiceConfig running = status();
+        if (running != null) return running;
+
+        runner.run("opencode", "service", "start");
+        for (int i = 0; i < attempts; i++) {
+            ServiceConfig cfg = status();
+            if (cfg != null) return cfg;
+            sleep(RETRY_DELAY_MS);
+        }
+        return null;
+    }
+
+    public ServiceConfig status() {
+        return ServiceConfig.parse(runner.run("opencode", "service", "status"));
+    }
+
+    private static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /**
+     * Production runner: executes a binary from the AgentTerm prefix.
+     */
+    public static class ProcessRunner implements CommandRunner {
+
+        @Override
+        public String run(String... cmd) {
+            StringBuilder output = new StringBuilder();
+            try {
+                ProcessBuilder pb = new ProcessBuilder(cmd);
+                pb.directory(new File(AgentPaths.home()));
+                pb.redirectErrorStream(true);
+                pb.environment().put("HOME", AgentPaths.home());
+                pb.environment().put("PREFIX", AgentPaths.prefix());
+                pb.environment().put("PATH", AgentPaths.prefix() + "/bin");
+                pb.environment().put("TMPDIR", AgentPaths.prefix() + "/tmp");
+                Process process = pb.start();
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        output.append(line).append('\n');
+                    }
+                }
+                process.waitFor();
+            } catch (Exception e) {
+                Log.e(LOG_TAG, "Command failed: " + String.join(" ", cmd), e);
+            }
+            return output.toString();
+        }
+    }
+}
