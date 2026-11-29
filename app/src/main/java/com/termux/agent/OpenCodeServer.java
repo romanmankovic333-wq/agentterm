@@ -57,7 +57,11 @@ public class OpenCodeServer {
      */
     public ServiceConfig status() {
         String statusText = runner.run("opencode", "service", "status");
-        return ServiceConfig.parse(statusText, serviceJsonText.get());
+        String passwordText = serviceJsonText.get();
+        ServiceConfig config = ServiceConfig.parse(statusText, passwordText);
+        Log.i(LOG_TAG, "status -> " + statusText.trim() + " / password " +
+            (passwordText.isEmpty() ? "missing" : "present") + " -> " + (config == null ? "null" : config.getPort()));
+        return config;
     }
 
     static String readServiceJson() {
@@ -83,11 +87,14 @@ public class OpenCodeServer {
      * Production runner: executes a binary from the AgentTerm prefix.
      * A bare command name is resolved inside the prefix because
      * ProcessBuilder does not search PATH on Android.
+     * `service start` detaches a daemon that keeps stdout open, so its output
+     * is discarded instead of read to EOF.
      */
     public static class ProcessRunner implements CommandRunner {
 
         @Override
         public String run(String... cmd) {
+            boolean detached = String.join(" ", cmd).contains("service start");
             StringBuilder output = new StringBuilder();
             try {
                 String[] resolved = cmd.clone();
@@ -96,20 +103,35 @@ public class OpenCodeServer {
                 }
                 ProcessBuilder pb = new ProcessBuilder(resolved);
                 pb.directory(new File(AgentPaths.home()));
-                pb.redirectErrorStream(true);
                 pb.environment().put("HOME", AgentPaths.home());
                 pb.environment().put("PREFIX", AgentPaths.prefix());
                 pb.environment().put("PATH", AgentPaths.prefix() + "/bin");
                 pb.environment().put("TMPDIR", AgentPaths.prefix() + "/tmp");
-                Process process = pb.start();
-                try (BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        output.append(line).append('\n');
-                    }
+
+                if (detached) {
+                    pb.redirectErrorStream(true);
+                    pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+                    Process process = pb.start();
+                    process.waitFor(30, java.util.concurrent.TimeUnit.SECONDS);
+                    return "";
                 }
-                process.waitFor();
+
+                pb.redirectErrorStream(true);
+                Process process = pb.start();
+                Thread reader = new Thread(() -> {
+                    try (BufferedReader bufferedReader = new BufferedReader(
+                            new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = bufferedReader.readLine()) != null) {
+                            output.append(line).append('\n');
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }, "agentterm-reader");
+                reader.setDaemon(true);
+                reader.start();
+                process.waitFor(20, java.util.concurrent.TimeUnit.SECONDS);
+                reader.join(500);
             } catch (Exception e) {
                 Log.e(LOG_TAG, "Command failed: " + String.join(" ", cmd), e);
             }

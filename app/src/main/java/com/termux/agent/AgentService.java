@@ -44,6 +44,11 @@ public class AgentService extends Service {
             OpenCodeServer openCode = new OpenCodeServer(new OpenCodeServer.ProcessRunner());
             config = openCode.start();
             log("opencode: " + (config == null ? "not running" : ("port " + config.getPort())));
+            if (config == null) {
+                log("status raw: " + new OpenCodeServer.ProcessRunner()
+                    .run("opencode", "service", "status").trim());
+                log("service.json: " + OpenCodeServer.readServiceJson().trim());
+            }
             uiServer = new UiServer(new AssetManagerSource(this), () -> config, UiServer.DEFAULT_PORT);
             uiServer.start();
             log("ui server: started on " + UiServer.DEFAULT_PORT);
