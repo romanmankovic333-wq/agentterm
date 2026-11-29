@@ -34,3 +34,16 @@ ssh -V -> OpenSSH_10.6p2
 
 - OpenCode не установлен (`opencode: inaccessible or not found` — ожидаемо).
 - Своего веб-UI нет, показывается терминал Termux.
+
+## OpenCode внутри AgentTerm (ручная проверка)
+
+OpenCode установлен в окружение приложения скриптом `scripts/install-opencode.sh`
+(ассеты релиза `v0.0.1-m0`): бинарь + `libopencode-crhandler.so` в
+`$PREFIX/lib/opencode`. В терминале AgentTerm:
+
+```
+$ opencode --version
+opencode v2.0.31
+```
+
+Скриншот: `docs/assets/m1-opencode-running.png`.
