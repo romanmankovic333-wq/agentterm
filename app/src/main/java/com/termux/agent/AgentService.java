@@ -42,6 +42,7 @@ public class AgentService extends Service {
         try {
             log("boot: start");
             OpenCodeServer.ProcessRunner runner = new OpenCodeServer.ProcessRunner();
+            ensureOpenCode(runner);
             OpenCodeServer openCode = new OpenCodeServer(runner);
             int port = freePort();
             log("service port: " + port);
@@ -61,6 +62,19 @@ public class AgentService extends Service {
             log("boot failed: " + e);
             Log.e(LOG_TAG, "Boot failed", e);
         }
+    }
+
+    /** Installs OpenCode with npm when it is not in the runtime yet. */
+    private void ensureOpenCode(OpenCodeServer.ProcessRunner runner) {
+        if (AgentPaths.bin("opencode").isFile()) {
+            log("opencode binary: present");
+            return;
+        }
+        log("opencode binary: installing with npm");
+        String output = runner.run("npm", "install", "-g", "--no-fund", "--no-audit",
+            "@opencode/cli@2.0.31");
+        log("npm install: " + output.trim());
+        log("opencode binary after install: " + AgentPaths.bin("opencode").isFile());
     }
 
     /** Picks a free loopback port for the app's own OpenCode service. */

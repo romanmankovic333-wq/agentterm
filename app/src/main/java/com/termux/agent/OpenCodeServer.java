@@ -107,6 +107,7 @@ public class OpenCodeServer {
                 pb.environment().put("PREFIX", AgentPaths.prefix());
                 pb.environment().put("PATH", AgentPaths.prefix() + "/bin");
                 pb.environment().put("TMPDIR", AgentPaths.prefix() + "/tmp");
+                pb.environment().put("npm_config_prefix", AgentPaths.prefix());
 
                 if (detached) {
                     pb.redirectErrorStream(true);
