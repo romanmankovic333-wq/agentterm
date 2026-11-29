@@ -12,6 +12,8 @@ import android.util.Log;
 
 import androidx.core.content.ContextCompat;
 
+import java.io.File;
+
 /**
  * Keeps the OpenCode server and the AgentTerm UI server alive in the background.
  */
