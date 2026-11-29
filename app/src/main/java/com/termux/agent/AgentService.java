@@ -38,16 +38,32 @@ public class AgentService extends Service {
 
     private void boot() {
         try {
+            log("boot: start");
             OpenCodeServer openCode = new OpenCodeServer(new OpenCodeServer.ProcessRunner());
             config = openCode.start();
-            if (config == null) {
-                Log.e(LOG_TAG, "OpenCode server did not start");
-            }
+            log("opencode: " + (config == null ? "not running" : ("port " + config.getPort())));
             uiServer = new UiServer(new AssetManagerSource(this), () -> config, UiServer.DEFAULT_PORT);
             uiServer.start();
+            log("ui server: started on " + UiServer.DEFAULT_PORT);
             Log.i(LOG_TAG, "UI server on port " + UiServer.DEFAULT_PORT);
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            log("boot failed: " + e);
             Log.e(LOG_TAG, "Boot failed", e);
+        }
+    }
+
+    /** Appends a line to files/home/.agentterm/boot.log for on-device debugging. */
+    private void log(String line) {
+        try {
+            File dir = new File(AgentPaths.home(), ".agentterm");
+            if (!dir.exists()) dir.mkdirs();
+            File file = new File(dir, "boot.log");
+            String stamp = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
+                .format(new java.util.Date());
+            try (java.io.FileWriter writer = new java.io.FileWriter(file, true)) {
+                writer.write(stamp + " " + line + "\n");
+            }
+        } catch (Exception ignored) {
         }
     }
 
