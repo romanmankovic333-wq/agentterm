@@ -47,6 +47,11 @@ android {
         versionCode 118
         versionName "0.118.0"
 
+        ndk {
+            // M0 ships arm64-v8a only; bootstrap zip exists only for aarch64.
+            abiFilters 'arm64-v8a'
+        }
+
         if (appVersionName) versionName = appVersionName
         validateVersionName(versionName)
 
