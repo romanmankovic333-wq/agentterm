@@ -130,7 +130,7 @@ public class UiServer extends NanoHTTPD {
             return response;
         } catch (Exception e) {
             Log.e(LOG_TAG, "Proxy failed: " + uri, e);
-            return newFixedLengthResponse(Response.Status.BAD_GATEWAY, "application/json",
+            return newFixedLengthResponse(Response.Status.INTERNAL_ERROR, "application/json",
                 "{\"error\":\"opencode proxy failed\"}");
         } finally {
             if (connection != null) connection.disconnect();
