@@ -110,7 +110,7 @@ public class OpenCodeServer {
 
                 if (detached) {
                     pb.redirectErrorStream(true);
-                    pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+                    pb.redirectOutput(new File("/dev/null"));
                     Process process = pb.start();
                     process.waitFor(30, java.util.concurrent.TimeUnit.SECONDS);
                     return "";
