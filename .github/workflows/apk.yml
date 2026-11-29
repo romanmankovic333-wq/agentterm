@@ -35,8 +35,9 @@ jobs:
       - name: Checksum and stage
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/
-          (cd out && sha256sum app-debug.apk > app-debug.apk.sha256)
+          cp app/build/outputs/apk/debug/*.apk out/agentterm-debug.apk
+          (cd out && sha256sum agentterm-debug.apk > agentterm-debug.apk.sha256)
+          ls -lh out
       - uses: actions/upload-artifact@v6
         with:
           name: agentterm-debug
