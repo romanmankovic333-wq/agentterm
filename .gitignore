@@ -8,3 +8,4 @@ local.properties
 app/src/main/cpp/bootstrap-*.zip
 node_modules/
 .superpowers/
+ui/dist/

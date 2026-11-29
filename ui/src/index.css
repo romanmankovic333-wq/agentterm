@@ -1,0 +1,160 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fafafa;
+  --fg: #111;
+  --muted: #666;
+  --card: #fff;
+  --border: #e2e2e2;
+  --accent: #2f6feb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0b0c;
+    --fg: #f2f2f2;
+    --muted: #9a9a9a;
+    --card: #17171a;
+    --border: #2a2a2e;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.45 -apple-system, Roboto, "Segoe UI", sans-serif;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+}
+
+header h1 {
+  font-size: 17px;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+
+.back {
+  font-size: 20px;
+  padding: 4px 8px;
+}
+
+main {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sessions,
+.messages {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sessions button {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sessions .title {
+  font-weight: 600;
+}
+
+.sessions .dir,
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.messages li {
+  border-radius: 12px;
+  padding: 10px 12px;
+  max-width: 92%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.messages .user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: #fff;
+}
+
+.messages .assistant {
+  align-self: flex-start;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.composer {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+}
+
+.composer textarea {
+  flex: 1;
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  resize: none;
+}
+
+.composer button {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 12px;
+  padding: 0 16px;
+  font-weight: 600;
+}
+
+.error {
+  color: #c0392b;
+  padding: 8px 14px;
+  margin: 0;
+}

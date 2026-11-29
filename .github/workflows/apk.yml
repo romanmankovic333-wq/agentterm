@@ -26,6 +26,17 @@ jobs:
           (cd /tmp/bs && sha256sum -c bootstrap-aarch64.zip.sha256)
           chmod +x scripts/verify-bootstrap.sh
           ./scripts/verify-bootstrap.sh app/src/main/cpp/bootstrap-aarch64.zip
+      - name: Download web UI artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          UI_RUN=$(gh run list --workflow ui.yml --status success -L1 --json databaseId -q '.[0].databaseId')
+          test -n "$UI_RUN" || { echo "no successful UI workflow run"; exit 1; }
+          gh run download "$UI_RUN" -n agentterm-ui -D /tmp/ui-dist
+          mkdir -p app/src/main/assets/ui
+          cp -r /tmp/ui-dist/. app/src/main/assets/ui/
+          test -f app/src/main/assets/ui/index.html || { echo "UI index.html missing"; exit 1; }
+          ls app/src/main/assets/ui
       - name: Build debug APK
         env:
           TERMUX_CUSTOM_BOOTSTRAP: '1'
