@@ -17,15 +17,21 @@
 
 ## Установка (M0)
 
+Сборка M0 — **debug/test**, подписана debug-ключом. Позже release-подпись будет
+другой, и такую сборку нельзя будет обновить поверх — только переустановить.
+
 1. Скачай `agentterm-debug.apk` из [Releases](../../releases).
 2. Установи (нужен sideload: неизвестные источники).
 3. Открой AgentTerm, дождись распаковки окружения.
 
-Если системный установщик вылетает, ставь через adb:
+Системный установщик может не поставить APK, если включена проверка Play Protect
+(ошибка `INSTALL_FAILED_VERIFICATION_FAILURE`, иногда установщик просто
+закрывается). Тогда ставь через adb:
 
 ```bash
 adb connect 127.0.0.1:5555
-adb install -r --bypass-low-target-sdk-block agentterm-debug.apk
+adb shell settings put global verifier_verify_adb_installs 0
+adb install -r agentterm-debug.apk
 ```
 
 ## Требования

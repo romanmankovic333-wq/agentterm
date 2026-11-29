@@ -231,6 +231,12 @@ task downloadBootstraps() {
             logger.quiet("Using custom bootstrap: ${local}")
             return
         }
+        if (android.defaultConfig.applicationId != "com.termux") {
+            throw new GradleException(
+                "Refusing to download the upstream com.termux bootstrap for applicationId " +
+                "'${android.defaultConfig.applicationId}'. Set TERMUX_CUSTOM_BOOTSTRAP=1 and place " +
+                "app/src/main/cpp/bootstrap-aarch64.zip (see .github/workflows/apk.yml).")
+        }
         def packageVariant = project.ext.packageVariant
         if (packageVariant == "apt-android-7") {
             def version = "2026.02.12-r1" + "%2B" + "apt.android-7"

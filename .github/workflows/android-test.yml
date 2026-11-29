@@ -12,5 +12,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Prepare placeholder bootstrap
+        run: |
+          mkdir -p app/src/main/cpp
+          touch app/src/main/cpp/bootstrap-aarch64.zip
       - name: Run unit tests
+        env:
+          TERMUX_CUSTOM_BOOTSTRAP: '1'
         run: ./gradlew :app:testDebugUnitTest --tests com.termux.PackageIdentityTest
+      - name: Bootstrap guard rejects upstream download
+        run: |
+          if ./gradlew :app:downloadBootstraps > guard.log 2>&1; then
+            echo "FAIL: downloadBootstraps did not refuse the upstream bootstrap"
+            exit 1
+          fi
+          grep -q "Refusing to download the upstream com.termux bootstrap" guard.log
+          echo "PASS: guard refused upstream bootstrap"

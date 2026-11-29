@@ -2,8 +2,11 @@
 
 Дата: 2026-11-29
 Устройство: MTN-NX1 (Honor), Android 17, arm64-v8a
-APK: `agentterm-debug.apk` (sha256 проверен), установлен через adb по TCP
-(`127.0.0.1:5555`, `--bypass-low-target-sdk-block`).
+APK: `agentterm-debug.apk` (sha256 проверен). Установка: системный установщик
+закрывался из-за проверки Play Protect (`INSTALL_FAILED_VERIFICATION_FAILURE`);
+установлено через adb по TCP (`127.0.0.1:5555`) с
+`settings put global verifier_verify_adb_installs 0`. Debug-подпись, обновление
+поверх будущей release-сборки невозможно без переустановки.
 
 ## Что проверено
 

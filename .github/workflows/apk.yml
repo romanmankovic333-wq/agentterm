@@ -24,6 +24,8 @@ jobs:
           mkdir -p app/src/main/cpp
           cp /tmp/bs/bootstrap-aarch64.zip app/src/main/cpp/bootstrap-aarch64.zip
           (cd /tmp/bs && sha256sum -c bootstrap-aarch64.zip.sha256)
+          chmod +x scripts/verify-bootstrap.sh
+          ./scripts/verify-bootstrap.sh app/src/main/cpp/bootstrap-aarch64.zip
       - name: Build debug APK
         env:
           TERMUX_CUSTOM_BOOTSTRAP: '1'
