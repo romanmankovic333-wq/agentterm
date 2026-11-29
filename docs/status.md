@@ -21,8 +21,10 @@
 2. **`opencode` не находится через PATH** в `ProcessRunner`: `ProcessBuilder` не
    ищет по PATH. Исправление: если у `cmd[0]` нет `/`, подставлять
    `AgentPaths.bin(cmd[0]).getAbsolutePath()`.
-3. **`npm` нет в bootstrap** — пересборка запущена (workflow run `46248690847`),
-   нужна для MCP через `npx`. Ждёт завершения в CI.
+3. **`npm` нет в bootstrap** — пересборка падала дважды: сначала битое зеркало
+   `dialog` (починили — tarball берём из ассетов релиза), потом транзиентный
+   `429 Too Many Requests` от Maven Central при сборке `apt`. Правка сработала,
+   нужно просто перезапустить workflow `bootstrap.yml`.
 4. Установщик APK в системе падает из-за Play Protect — ставим через adb
    (`adb install -r`), см. `docs/smoke-test.md`.
 
