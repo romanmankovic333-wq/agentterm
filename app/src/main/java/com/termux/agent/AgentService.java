@@ -41,7 +41,11 @@ public class AgentService extends Service {
     private void boot() {
         try {
             log("boot: start");
-            OpenCodeServer openCode = new OpenCodeServer(new OpenCodeServer.ProcessRunner());
+            OpenCodeServer.ProcessRunner runner = new OpenCodeServer.ProcessRunner();
+            OpenCodeServer openCode = new OpenCodeServer(runner);
+            int port = freePort();
+            log("service port: " + port);
+            runner.run("opencode", "service", "set", "port", String.valueOf(port));
             config = openCode.start();
             log("opencode: " + (config == null ? "not running" : ("port " + config.getPort())));
             if (config == null) {
@@ -56,6 +60,15 @@ public class AgentService extends Service {
         } catch (Throwable e) {
             log("boot failed: " + e);
             Log.e(LOG_TAG, "Boot failed", e);
+        }
+    }
+
+    /** Picks a free loopback port for the app's own OpenCode service. */
+    private static int freePort() {
+        try (java.net.ServerSocket socket = new java.net.ServerSocket(0)) {
+            return socket.getLocalPort();
+        } catch (Exception e) {
+            return 49375;
         }
     }
 
