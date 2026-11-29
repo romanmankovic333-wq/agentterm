@@ -44,10 +44,19 @@ public class ServiceConfig {
      * Returns null when the port or the password is missing.
      */
     public static ServiceConfig parse(String json) {
-        if (json == null) return null;
-        Matcher portMatcher = URL_PORT.matcher(json);
+        return parse(json, json);
+    }
+
+    /**
+     * `opencode service status` prints only the URL; the password lives in
+     * service.json. Parse the port from the status text and the password from
+     * the config text.
+     */
+    public static ServiceConfig parse(String statusText, String passwordText) {
+        if (statusText == null || passwordText == null) return null;
+        Matcher portMatcher = URL_PORT.matcher(statusText);
         if (!portMatcher.find()) return null;
-        Matcher passwordMatcher = PASSWORD.matcher(json);
+        Matcher passwordMatcher = PASSWORD.matcher(passwordText);
         if (!passwordMatcher.find()) return null;
         try {
             return new ServiceConfig(Integer.parseInt(portMatcher.group(1)), passwordMatcher.group(1));

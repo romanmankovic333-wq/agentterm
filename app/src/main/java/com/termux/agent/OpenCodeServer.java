@@ -6,6 +6,8 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.function.Supplier;
 
 /**
  * Starts the local OpenCode server or reuses the one already running.
@@ -17,9 +19,15 @@ public class OpenCodeServer {
     private static final long RETRY_DELAY_MS = 500L;
 
     private final CommandRunner runner;
+    private final Supplier<String> serviceJsonText;
 
     public OpenCodeServer(CommandRunner runner) {
+        this(runner, OpenCodeServer::readServiceJson);
+    }
+
+    public OpenCodeServer(CommandRunner runner, Supplier<String> serviceJsonText) {
         this.runner = runner;
+        this.serviceJsonText = serviceJsonText;
     }
 
     public ServiceConfig start() {
@@ -43,8 +51,24 @@ public class OpenCodeServer {
         return null;
     }
 
+    /**
+     * `opencode service status` prints the URL; the password comes from
+     * service.json.
+     */
     public ServiceConfig status() {
-        return ServiceConfig.parse(runner.run("opencode", "service", "status"));
+        String statusText = runner.run("opencode", "service", "status");
+        return ServiceConfig.parse(statusText, serviceJsonText.get());
+    }
+
+    static String readServiceJson() {
+        File file = AgentPaths.serviceJson();
+        if (!file.isFile()) return "";
+        try {
+            return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            Log.e(LOG_TAG, "Cannot read service.json", e);
+            return "";
+        }
     }
 
     private static void sleep(long millis) {
@@ -57,6 +81,8 @@ public class OpenCodeServer {
 
     /**
      * Production runner: executes a binary from the AgentTerm prefix.
+     * A bare command name is resolved inside the prefix because
+     * ProcessBuilder does not search PATH on Android.
      */
     public static class ProcessRunner implements CommandRunner {
 
@@ -64,7 +90,11 @@ public class OpenCodeServer {
         public String run(String... cmd) {
             StringBuilder output = new StringBuilder();
             try {
-                ProcessBuilder pb = new ProcessBuilder(cmd);
+                String[] resolved = cmd.clone();
+                if (!resolved[0].contains("/")) {
+                    resolved[0] = AgentPaths.bin(resolved[0]).getAbsolutePath();
+                }
+                ProcessBuilder pb = new ProcessBuilder(resolved);
                 pb.directory(new File(AgentPaths.home()));
                 pb.redirectErrorStream(true);
                 pb.environment().put("HOME", AgentPaths.home());
