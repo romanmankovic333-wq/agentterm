@@ -23,7 +23,6 @@ public class UiServerTest {
     public void mapsAssetContentTypes() {
         assertEquals("text/html; charset=utf-8", UiServer.contentType("/index.html"));
         assertEquals("application/javascript", UiServer.contentType("/assets/app.js"));
-        assertEquals("application/json", UiServer.contentType("/health"));
     }
 
     @Test

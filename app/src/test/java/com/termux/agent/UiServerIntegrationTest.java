@@ -29,6 +29,11 @@ import fi.iki.elonen.NanoHTTPD;
 @Config(sdk = 33)
 public class UiServerIntegrationTest {
 
+    static {
+        // HttpURLConnection drops Origin/Host unless restricted headers are allowed.
+        System.setProperty("sun.net.http.allowRestrictedHeaders", "true");
+    }
+
     private FakeUpstream upstream;
     private UiServer server;
     private UiAuth auth;
