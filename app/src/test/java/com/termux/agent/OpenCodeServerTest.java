@@ -47,7 +47,7 @@ public class OpenCodeServerTest {
 
     @Test
     public void startsServerWhenNotRunning() {
-        QueueRunner runner = new QueueRunner("", "http://127.0.0.1:49374");
+        QueueRunner runner = new QueueRunner("", "", "http://127.0.0.1:49374");
         ServiceConfig cfg = new OpenCodeServer(runner, PASSWORD).start();
         assertEquals(49374, cfg.getPort());
         assertEquals(Arrays.asList(

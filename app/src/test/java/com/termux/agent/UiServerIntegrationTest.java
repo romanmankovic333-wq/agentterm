@@ -14,7 +14,9 @@ import org.robolectric.annotation.Config;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -28,11 +30,6 @@ import fi.iki.elonen.NanoHTTPD;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33)
 public class UiServerIntegrationTest {
-
-    static {
-        // HttpURLConnection drops Origin/Host unless restricted headers are allowed.
-        System.setProperty("sun.net.http.allowRestrictedHeaders", "true");
-    }
 
     private FakeUpstream upstream;
     private UiServer server;
@@ -69,8 +66,24 @@ public class UiServerIntegrationTest {
 
     @Test
     public void rejectsForeignOrigin() throws Exception {
-        HttpURLConnection connection = open("/health", auth.authHeader(), "http://evil.example");
-        assertEquals(403, connection.getResponseCode());
+        int port = server.getListeningPort();
+        try (Socket socket = new Socket("127.0.0.1", port)) {
+            OutputStream out = socket.getOutputStream();
+            String request = "GET /health HTTP/1.1\r\n"
+                + "Host: 127.0.0.1:" + port + "\r\n"
+                + "Authorization: " + auth.authHeader() + "\r\n"
+                + "Origin: http://evil.example\r\n"
+                + "Connection: close\r\n\r\n";
+            out.write(request.getBytes(StandardCharsets.US_ASCII));
+            out.flush();
+            String response = read(socket.getInputStream());
+            assertTrue("expected 403, got: " + firstLine(response), response.startsWith("HTTP/1.1 403"));
+        }
+    }
+
+    private static String firstLine(String response) {
+        int end = response.indexOf('\n');
+        return end < 0 ? response : response.substring(0, end).trim();
     }
 
     @Test
