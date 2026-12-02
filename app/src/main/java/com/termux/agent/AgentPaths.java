@@ -27,6 +27,10 @@ public final class AgentPaths {
         return new File(home(), ".config/opencode/service.json");
     }
 
+    public static File uiToken() {
+        return new File(home(), ".agentterm/ui-token");
+    }
+
     public static File openCodeConfig() {
         return new File(home(), ".config/opencode/opencode.json");
     }

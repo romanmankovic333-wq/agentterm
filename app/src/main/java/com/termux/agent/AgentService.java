@@ -41,8 +41,18 @@ public class AgentService extends Service {
     private void boot() {
         try {
             log("boot: start");
+            UiAuth auth = UiAuth.loadOrCreate(AgentPaths.uiToken());
             OpenCodeServer.ProcessRunner runner = new OpenCodeServer.ProcessRunner();
+
+            // Start the UI server first so the user sees progress while the
+            // engine is being installed or started.
+            uiServer = new UiServer(new AssetManagerSource(this), () -> config, auth, UiServer.DEFAULT_PORT);
+            uiServer.start();
+            log("ui server: started on " + UiServer.DEFAULT_PORT);
+            Log.i(LOG_TAG, "UI server on port " + UiServer.DEFAULT_PORT);
+
             ensureOpenCode(runner);
+
             OpenCodeServer openCode = new OpenCodeServer(runner);
             int port = freePort();
             log("service port: " + port);
@@ -50,14 +60,12 @@ public class AgentService extends Service {
             config = openCode.start();
             log("opencode: " + (config == null ? "not running" : ("port " + config.getPort())));
             if (config == null) {
-                log("status raw: " + new OpenCodeServer.ProcessRunner()
-                    .run("opencode", "service", "status").trim());
-                log("service.json: " + OpenCodeServer.readServiceJson().trim());
+                String rawStatus = new OpenCodeServer.ProcessRunner()
+                    .run("opencode", "service", "status").trim();
+                log("status raw: " + (rawStatus.isEmpty() ? "(empty)" : "(" + rawStatus.length() + " bytes)"));
+                // Never log service.json: it contains the server password.
+                log("service.json present: " + !OpenCodeServer.readServiceJson().isEmpty());
             }
-            uiServer = new UiServer(new AssetManagerSource(this), () -> config, UiServer.DEFAULT_PORT);
-            uiServer.start();
-            log("ui server: started on " + UiServer.DEFAULT_PORT);
-            Log.i(LOG_TAG, "UI server on port " + UiServer.DEFAULT_PORT);
         } catch (Throwable e) {
             log("boot failed: " + e);
             Log.e(LOG_TAG, "Boot failed", e);
@@ -71,9 +79,9 @@ public class AgentService extends Service {
             return;
         }
         log("opencode binary: installing with npm");
-        String output = runner.run("npm", "install", "-g", "--no-fund", "--no-audit",
-            "@opencode/cli@2.0.31");
-        log("npm install: " + output.trim());
+        CommandResult result = runner.runWithTimeout(600,
+            "npm", "install", "-g", "--no-fund", "--no-audit", "@opencode/cli@2.0.31");
+        log("npm install: exit=" + result.exitCode + " timedOut=" + result.timedOut);
         log("opencode binary after install: " + AgentPaths.bin("opencode").isFile());
     }
 
