@@ -19,7 +19,7 @@ jobs:
       - name: Run unit tests
         env:
           TERMUX_CUSTOM_BOOTSTRAP: '1'
-        run: ./gradlew :app:testDebugUnitTest --tests com.termux.PackageIdentityTest
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
       - name: Bootstrap guard rejects upstream download
         run: |
           if ./gradlew :app:downloadBootstraps > guard.log 2>&1; then

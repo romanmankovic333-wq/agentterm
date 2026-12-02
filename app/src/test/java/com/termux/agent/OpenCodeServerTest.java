@@ -4,6 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -12,6 +15,8 @@ import java.util.Deque;
 import java.util.List;
 import java.util.function.Supplier;
 
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 33)
 public class OpenCodeServerTest {
 
     private static final Supplier<String> PASSWORD = () -> "{\"password\":\"p\"}";
@@ -42,7 +47,7 @@ public class OpenCodeServerTest {
 
     @Test
     public void startsServerWhenNotRunning() {
-        QueueRunner runner = new QueueRunner("", "http://127.0.0.1:49374");
+        QueueRunner runner = new QueueRunner("", "", "http://127.0.0.1:49374");
         ServiceConfig cfg = new OpenCodeServer(runner, PASSWORD).start();
         assertEquals(49374, cfg.getPort());
         assertEquals(Arrays.asList(
