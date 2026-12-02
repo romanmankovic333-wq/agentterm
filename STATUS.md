@@ -28,8 +28,31 @@
   `127.0.0.1:8787`, WebView открывает наш интерфейс (виден экран AgentTerm).
 - **Свой OpenCode-сервер стартует** в приложении: выбирается свободный порт
   (`opencode service set port`), конфликт с Termux устранён.
-- Unit-тесты (`ServiceConfig`, `OpenCodeServer`, `UiServer`) и тесты UI
-  (`ui/src/api.test.ts`) зелёные в CI.
+- Unit-тесты (`ServiceConfig`, `OpenCodeServer`, `UiServer`, `UiAuth`,
+  `ProcessRunner`) запускаются в CI все (`:app:testDebugUnitTest`), тесты UI —
+  `ui/src/api.test.ts`.
+
+## 2.1. Безопасность и надёжность (2026-12-02)
+
+- **UI-сервер требует собственный Basic-auth.** Случайный пароль создаётся при
+  первом запуске в `files/home/.agentterm/ui-token`; WebView получает его через
+  `onReceivedHttpAuthRequest`, в JS он не попадает. Пароль OpenCode остаётся
+  только в нативном прокси.
+- **Проверка Host/Origin**: только `127.0.0.1`/`localhost` и точный origin
+  UI-сервера. Внешняя навигация WebView запрещена.
+- **Пароль OpenCode больше не пишется в `boot.log`** (раньше туда попадал весь
+  `service.json`).
+- **Прокси больше не закрывает upstream-соединение до конца ответа** — SSE
+  стримится целиком; добавлены connect timeout, лимит тела 8 МБ и заголовки
+  `nosniff`/CSP.
+- **Процессы**: `ProcessRunner` возвращает exit code, убивает зависшие
+  процессы по таймауту; npm-установка OpenCode ждёт до 10 минут и логирует
+  только exit code.
+- **Манифест**: `RUN_COMMAND` теперь `signature`-permission; убраны
+  неиспользуемые broad permissions (storage, overlay, install packages, dump,
+  usage stats и т.п.).
+- **`install-opencode.sh`** проверяет SHA-256 обоих артефактов и ставит их
+  атомарно.
 
 ## 3. Что не работает сейчас
 
@@ -46,5 +69,5 @@
 
 1. Поставить APK со свежей сборки, дождаться npm-установки OpenCode.
 2. Проверить чат в UI (отправка сообщения, стриминг) — Task 7 плана M1.
-3. Добавить `android:usesCleartextTraffic="true"` в манифест (страховка для
-   WebView на случай блокировки http://127.0.0.1).
+3. Проверить на устройстве Basic-auth UI-сервера: WebView должен открыть UI
+   без запроса пароля, а `curl` без заголовка — получить `401`.
