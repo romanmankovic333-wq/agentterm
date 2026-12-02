@@ -133,9 +133,9 @@ public class UiServerIntegrationTest {
                 }
             }
             if (session.getUri().equals("/api/event")) {
-                return newChunkedResponse(Status.OK, "text/event-stream", new TwoChunkStream());
+                return newChunkedResponse(Response.Status.OK, "text/event-stream", new TwoChunkStream());
             }
-            return newFixedLengthResponse(Status.OK, "text/plain", "echo");
+            return newFixedLengthResponse(Response.Status.OK, "text/plain", "echo");
         }
     }
 
